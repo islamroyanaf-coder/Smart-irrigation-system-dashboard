@@ -1,0 +1,22 @@
+[
+  {
+    "id": "irrig-1795168335",
+    "crop_name": "Tomato",
+    "stage": "Initial / Seedling",
+    "target_ml": 150,
+    "target_pulses": 882,
+    "trigger": "MANUAL_DOSE",
+    "status": "DISPATCHED",
+    "timestamp": "2026-11-20T09:52:15.369881+00:00"
+  },
+  {
+    "id": "irrig-1795173193",
+    "crop_name": "Spinach",
+    "stage": "Mid-Season",
+    "target_ml": 200,
+    "target_pulses": 1176,
+    "trigger": "MANUAL_DOSE",
+    "status": "DISPATCHED",
+    "timestamp": "2026-11-20T11:13:13.838497+00:00"
+  }
+]

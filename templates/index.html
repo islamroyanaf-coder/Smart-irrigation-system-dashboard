@@ -1,404 +1,637 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Smart Irrigation Dashboard | ThingSpeak</title>
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <!-- Bootstrap 5 -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <!-- FontAwesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-  <!-- Custom CSS -->
-  <link rel="stylesheet" href="/static/css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Irrigation &amp; Crop Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS 3.4.17 -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <!-- Chart.js 4.4.1 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.92); }
+    }
+    .animate-pulse-soft {
+      animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    .card-surface {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .card-surface:hover {
+      border-color: #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+    }
+  </style>
 </head>
-<body>
+<body class="bg-white text-slate-900 antialiased min-h-screen">
 
   <!-- Top Navigation Bar -->
-  <nav class="navbar navbar-expand-lg navbar-dark border-bottom border-dark-subtle px-3 py-2 sticky-top">
-    <div class="container-fluid">
-      <div class="d-flex align-items-center gap-2">
-        <div class="brand-icon">
-          <i class="fa-solid fa-seedling text-emerald"></i>
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0">
+          <i data-lucide="sprout" class="w-5 h-5 text-emerald-600"></i>
         </div>
-        <div>
-          <span class="navbar-brand fw-bold mb-0 pb-0">Smart Irrigation Dashboard</span>
-          <span id="navChannelBadge" class="badge channel-badge ms-2">Channel: #{{ channel_id }}</span>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-900 truncate">
+            Smart Irrigation &amp; Crop Manager
+          </h1>
+          <span id="channelBadge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200 tabular-nums">
+            Channel: #{{ channel_id }}
+          </span>
         </div>
       </div>
 
-      <div class="d-flex align-items-center gap-3 mt-2 mt-lg-0">
-        <!-- Live Status Pill -->
-        <div id="connectionStatus" class="status-pill status-connecting">
-          <span class="status-dot"></span>
-          <span id="connectionText">Connecting...</span>
-        </div>
-
-        <!-- Sync Countdown -->
-        <div class="countdown-badge" title="Auto-refreshes every 15s to match ThingSpeak free tier">
-          <i class="fa-solid fa-clock-rotate-left me-1"></i>
-          Next sync: <span id="countdown">15</span>s
-        </div>
-
-        <!-- Refresh Button -->
-        <button id="refreshBtn" class="btn btn-sm btn-outline-light action-btn" title="Refresh Now">
-          <i class="fa-solid fa-rotate"></i>
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="boardStatusBtn" type="button" title="ESP32 hardware connection status"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors">
+          <span id="boardStatusDot" class="w-2 h-2 rounded-full bg-rose-500"></span>
+          <span id="boardStatusText">Connecting...</span>
         </button>
 
-        <!-- Settings Button -->
-        <button class="btn btn-sm btn-outline-light action-btn" data-bs-toggle="modal" data-bs-target="#settingsModal" title="Channel Settings & Keys">
-          <i class="fa-solid fa-gear"></i>
+        <div class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200 tabular-nums" title="ThingSpeak 15s sync interval">
+          <i data-lucide="history" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span>Next sync: <strong id="syncCountdown" class="font-semibold text-slate-800">15s</strong></span>
+        </div>
+
+        <button id="refreshBtn" type="button" title="Sync sensor readings now"
+          class="w-9 h-9 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 flex items-center justify-center transition-colors">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+        </button>
+
+        <button id="openSettingsBtn" type="button" title="Configure API Keys & Channel"
+          class="w-9 h-9 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 flex items-center justify-center transition-colors">
+          <i data-lucide="settings" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
-  </nav>
+  </header>
 
-  <!-- Main Container -->
-  <main class="container-fluid py-4 px-3 px-md-4">
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 bg-white">
 
-    <!-- Alert Banner (Dismissible / Dynamic) -->
-    <div id="alertBanner" class="alert alert-warning d-none align-items-center justify-content-between mb-4 fade show" role="alert">
-      <div class="d-flex align-items-center">
-        <i class="fa-solid fa-triangle-exclamation me-2 fs-5"></i>
-        <span id="alertMessage">This channel is private. Please enter your Read API Key to view live data.</span>
+    <!-- ESP32 Offline Notice Banner -->
+    <section id="offlineBanner" class="rounded-xl bg-amber-50/80 border border-amber-200 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hidden">
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+          <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+        </div>
+        <p class="text-sm text-amber-900 leading-snug">
+          <span class="font-semibold">Notice:</span> <span id="bannerText">ESP32 board is currently offline. Displaying last recorded session.</span>
+        </p>
       </div>
-      <button class="btn btn-sm btn-dark ms-3" data-bs-toggle="modal" data-bs-target="#settingsModal">Configure Key</button>
-    </div>
+      <div class="flex items-center gap-2 shrink-0 pl-11 sm:pl-0">
+        <button id="bannerConfigureBtn" type="button"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-amber-950 bg-amber-200/80 hover:bg-amber-300/80 border border-amber-300 transition-colors">
+          Configure Key
+        </button>
+      </div>
+    </section>
 
-    <!-- Pump Control Banner -->
-    <div class="pump-control-card mb-4 p-3 p-md-4">
-      <div class="row align-items-center g-3">
-        <div class="col-lg-5 col-md-6">
-          <div class="d-flex align-items-center gap-3">
-            <div id="pumpMasterIcon" class="pump-avatar pump-avatar-idle">
-              <i class="fa-solid fa-faucet-drip"></i>
+    <!-- Unified Command Center: Crop Dosing & Pump Relay -->
+    <section class="card-surface rounded-2xl p-5 sm:p-6 space-y-4">
+      <!-- Top Row: Crop Context + Live Relay Status -->
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5 min-w-0">
+          <div id="relayIconWrap" class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="sprout" class="w-5 h-5 text-emerald-600"></i>
+          </div>
+          <div class="space-y-1.5 min-w-0">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              Targeted Crop Dosing &amp; Pump Control (YFS401 Engine)
+            </p>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="selectedCropName" class="text-xl font-bold text-slate-900 tracking-tight">Tomato</h2>
+              <select id="stageSelect" aria-label="Growth stage"
+                class="text-xs font-medium bg-white text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                <!-- Dynamically loaded with all stages for this crop -->
+              </select>
+              <span class="hidden sm:inline-block h-4 w-px bg-slate-200 mx-0.5"></span>
+              <span id="relayStateBadge"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold tracking-wide bg-slate-100 text-slate-700 border border-slate-200">
+                <span id="relayPulseDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                <span>Relay: <span id="relayStateText">STANDBY</span></span>
+              </span>
+              <span id="pumpModeBadge"
+                class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+                Mode: AUTO (Dose &amp; Soak)
+              </span>
             </div>
-            <div>
-              <div class="text-uppercase text-muted-custom small fw-semibold tracking-wide">Actuation & Remote Control (Field 8)</div>
-              <h4 class="mb-0 fw-bold d-flex align-items-center gap-2">
-                Water Pump: 
-                <span id="pumpStatusBadge" class="badge bg-secondary">Checking...</span>
-                <span id="irrigationModeBadge" class="badge bg-dark border">Mode: --</span>
-              </h4>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 tabular-nums">
+              <span class="inline-flex items-center gap-1.5">
+                <i data-lucide="droplets" class="w-3.5 h-3.5 text-sky-600"></i>
+                Target Dose: <strong id="targetDoseText" class="font-semibold text-slate-900">150 mL</strong>
+              </span>
+              <span class="text-slate-300">•</span>
+              <span class="inline-flex items-center gap-1.5">
+                <i data-lucide="activity" class="w-3.5 h-3.5 text-emerald-600"></i>
+                Max Pulses: <strong id="maxPulsesText" class="font-semibold text-slate-900">882 pulses</strong>
+              </span>
+              <span class="text-slate-300">•</span>
+              <span class="text-slate-500">(5.88 pulses/mL)</span>
             </div>
           </div>
         </div>
+      </div>
 
-        <div class="col-lg-7 col-md-6">
-          <div class="d-flex flex-wrap align-items-center justify-content-md-end gap-2">
-            <!-- Force ON -->
-            <button id="btnPumpOn" class="btn btn-emerald pump-act-btn" onclick="sendPumpCommand(1)">
-              <i class="fa-solid fa-power-off me-1"></i> Force Pump ON
-            </button>
-            <!-- Force OFF -->
-            <button id="btnPumpOff" class="btn btn-crimson pump-act-btn" onclick="sendPumpCommand(0)">
-              <i class="fa-solid fa-stop me-1"></i> Force Pump OFF
-            </button>
-            <!-- Resume AUTO -->
-            <button id="btnPumpAuto" class="btn btn-sky pump-act-btn" onclick="sendPumpCommand(2)">
-              <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Resume AUTO
-            </button>
+      <!-- Unified Action Toolbar -->
+      <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <!-- Crop & Dose Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative">
+            <select id="cropSelect" aria-label="Choose Tree or Crop"
+              class="appearance-none bg-white border border-slate-300 hover:border-slate-400 text-slate-700 text-xs font-medium rounded-lg pl-3 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 cursor-pointer">
+            </select>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"></i>
           </div>
+
+          <button id="openAddTreeBtn" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            Add Tree
+          </button>
+
+          <button id="doseNowBtn" type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition-colors tabular-nums">
+            <i data-lucide="droplet" class="w-3.5 h-3.5"></i>
+            <span id="doseBtnLabel">Dose 150 mL (882 p)</span>
+          </button>
+        </div>
+
+        <!-- Pump Relay Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="continuousOnBtn" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 hover:text-slate-900 transition-colors" title="Continuous Manual Override">
+            <i data-lucide="power" class="w-3.5 h-3.5 text-emerald-600"></i>
+            Continuous ON
+          </button>
+
+          <button id="forceOffBtn" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 shadow-sm transition-colors" title="Emergency Stop">
+            <i data-lucide="square" class="w-3.5 h-3.5 fill-current"></i>
+            Force Pump OFF
+          </button>
+
+          <button id="resumeAutoBtn" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-sky-600 text-white hover:bg-sky-700 shadow-sm transition-colors" title="Dose & Soak Auto Mode">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            Resume AUTO
+          </button>
         </div>
       </div>
 
       <!-- Cooldown & Progress -->
-      <div id="cooldownContainer" class="mt-3 pt-3 border-top border-dark-subtle d-none">
-        <div class="d-flex justify-content-between small text-muted-custom mb-1">
-          <span id="cooldownText"><i class="fa-solid fa-circle-notch fa-spin me-1 text-emerald"></i> Transmitting command to ThingSpeak...</span>
-          <span id="cooldownTimer" class="fw-bold text-emerald">15s</span>
+      <div id="cooldownContainer" class="pt-3 border-t border-slate-100 hidden">
+        <div class="flex justify-between text-xs text-slate-500 mb-1">
+          <span id="cooldownText" class="flex items-center gap-1.5">
+            <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin text-emerald-600"></i>
+            Transmitting command to ThingSpeak Field 8...
+          </span>
+          <span id="cooldownTimer" class="font-bold text-emerald-600 tabular-nums">15s</span>
         </div>
-        <div class="progress progress-dark" style="height: 6px;">
-          <div id="cooldownBar" class="progress-bar bg-emerald progress-bar-striped progress-bar-animated" role="progressbar" style="width: 100%"></div>
+        <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+          <div id="cooldownBar" class="bg-emerald-500 h-1.5 rounded-full transition-all duration-300" style="width: 100%;"></div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Telemetry Cards Grid (Fields 1 - 7) -->
-    <div class="row g-3 mb-4">
+    <!-- Telemetry KPI Grid: Row 1 (4 Cards in a Single Line on Desktop) -->
+    <section aria-label="Primary sensor telemetry" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
       <!-- Field 1: Soil Moisture -->
-      <div class="col-xl-3 col-md-6">
-        <div class="card metric-card h-100">
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-              <span class="metric-label">Soil Moisture (Field 1)</span>
-              <div class="metric-icon-box text-emerald">
-                <i class="fa-solid fa-droplet"></i>
-              </div>
-            </div>
-            <div class="d-flex align-items-baseline gap-2 mb-2">
-              <h2 id="valSoilMoisture" class="metric-value mb-0">--</h2>
-              <span class="metric-unit">%</span>
-            </div>
-            <div class="d-flex align-items-center justify-content-between">
-              <span id="badgeSoilState" class="badge bg-secondary">Unknown</span>
-              <small class="text-muted-custom">Threshold: 30% - 65%</small>
-            </div>
+      <div class="card-surface rounded-2xl p-4 flex flex-col justify-between gap-3 min-w-0">
+        <div class="flex items-center justify-between gap-1.5">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Soil Moisture (F1)</span>
+          <div class="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0">
+            <i data-lucide="droplet" class="w-3.5 h-3.5 text-emerald-600"></i>
           </div>
+        </div>
+        <div class="space-y-2">
+          <div class="flex items-baseline gap-1 tabular-nums">
+            <span id="kpiMoistureVal" class="text-2xl lg:text-3xl font-bold tracking-tight text-slate-900">--</span>
+            <span class="text-sm font-medium text-slate-500">%</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="kpiMoistureBar" class="h-full bg-rose-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-slate-100">
+          <span id="kpiMoistureBadge" class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+            Checking...
+          </span>
+          <span id="kpiThresholdLabel" class="text-[11px] font-medium text-slate-500 tabular-nums whitespace-nowrap">Dose &le; 30%</span>
         </div>
       </div>
 
       <!-- Field 2: Temperature -->
-      <div class="col-xl-3 col-md-6">
-        <div class="card metric-card h-100">
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-              <span class="metric-label">Temperature (Field 2)</span>
-              <div class="metric-icon-box text-warning">
-                <i class="fa-solid fa-temperature-half"></i>
-              </div>
-            </div>
-            <div class="d-flex align-items-baseline gap-2 mb-2">
-              <h2 id="valTemperature" class="metric-value mb-0">--</h2>
-              <span class="metric-unit">°C</span>
-            </div>
-            <div class="d-flex align-items-center justify-content-between">
-              <span class="badge bg-dark-subtle text-light border border-secondary">DHT11 Sensor</span>
-              <small id="tempFahrenheit" class="text-muted-custom">-- °F</small>
-            </div>
+      <div class="card-surface rounded-2xl p-4 flex flex-col justify-between gap-3 min-w-0">
+        <div class="flex items-center justify-between gap-1.5">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Temperature (F2)</span>
+          <div class="w-7 h-7 rounded-lg bg-amber-50 border border-amber-100 flex items-center justify-center shrink-0">
+            <i data-lucide="thermometer" class="w-3.5 h-3.5 text-amber-600"></i>
           </div>
+        </div>
+        <div class="flex items-baseline gap-1 tabular-nums">
+          <span id="kpiTempVal" class="text-2xl lg:text-3xl font-bold tracking-tight text-slate-900">--</span>
+          <span class="text-sm font-medium text-slate-500">&deg;C</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-slate-100">
+          <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
+            DHT11 Sensor
+          </span>
+          <span id="kpiTempF" class="text-[11px] font-medium text-slate-500 tabular-nums whitespace-nowrap">-- &deg;F</span>
         </div>
       </div>
 
       <!-- Field 3: Humidity -->
-      <div class="col-xl-3 col-md-6">
-        <div class="card metric-card h-100">
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-              <span class="metric-label">Humidity (Field 3)</span>
-              <div class="metric-icon-box text-info">
-                <i class="fa-solid fa-cloud-rain"></i>
-              </div>
-            </div>
-            <div class="d-flex align-items-baseline gap-2 mb-2">
-              <h2 id="valHumidity" class="metric-value mb-0">--</h2>
-              <span class="metric-unit">%</span>
-            </div>
-            <div class="d-flex align-items-center justify-content-between">
-              <span class="badge bg-dark-subtle text-light border border-secondary">Ambient Air</span>
-              <small id="humidityState" class="text-muted-custom">Normal</small>
-            </div>
+      <div class="card-surface rounded-2xl p-4 flex flex-col justify-between gap-3 min-w-0">
+        <div class="flex items-center justify-between gap-1.5">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Humidity (F3)</span>
+          <div class="w-7 h-7 rounded-lg bg-sky-50 border border-sky-100 flex items-center justify-center shrink-0">
+            <i data-lucide="cloud-rain" class="w-3.5 h-3.5 text-sky-600"></i>
           </div>
+        </div>
+        <div class="flex items-baseline gap-1 tabular-nums">
+          <span id="kpiHumidityVal" class="text-2xl lg:text-3xl font-bold tracking-tight text-slate-900">--</span>
+          <span class="text-sm font-medium text-slate-500">%</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-slate-100">
+          <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
+            Ambient Air
+          </span>
+          <span id="kpiHumidityNote" class="text-[11px] font-medium text-slate-500 whitespace-nowrap">Normal</span>
         </div>
       </div>
 
-      <!-- Field 4: Water Flow Rate -->
-      <div class="col-xl-3 col-md-6">
-        <div class="card metric-card h-100">
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-              <span class="metric-label">Water Flow (Field 4)</span>
-              <div class="metric-icon-box text-cyan">
-                <i class="fa-solid fa-gauge-high"></i>
-              </div>
-            </div>
-            <div class="d-flex align-items-baseline gap-2 mb-2">
-              <h2 id="valWaterFlow" class="metric-value mb-0">--</h2>
-              <span class="metric-unit">L/min</span>
-            </div>
-            <div class="d-flex align-items-center justify-content-between">
-              <span id="flowStateBadge" class="badge bg-dark-subtle text-light border border-secondary">Idle (0 L/min)</span>
-              <small class="text-muted-custom">YF-S201 Meter</small>
-            </div>
+      <!-- Field 4: Water Flow -->
+      <div class="card-surface rounded-2xl p-4 flex flex-col justify-between gap-3 min-w-0">
+        <div class="flex items-center justify-between gap-1.5">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Water Flow (F4)</span>
+          <div class="w-7 h-7 rounded-lg bg-cyan-50 border border-cyan-100 flex items-center justify-center shrink-0">
+            <i data-lucide="waves" class="w-3.5 h-3.5 text-cyan-600"></i>
           </div>
+        </div>
+        <div class="flex items-baseline gap-1 tabular-nums">
+          <span id="kpiFlowVal" class="text-2xl lg:text-3xl font-bold tracking-tight text-slate-900">0.00</span>
+          <span class="text-sm font-medium text-slate-500">L/min</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-slate-100">
+          <span id="kpiFlowBadge" class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 text-slate-700 border border-slate-200 tabular-nums">
+            Idle (0.00 L/min)
+          </span>
+          <span class="text-[11px] font-medium text-slate-500 whitespace-nowrap">YFS401 Meter</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Telemetry KPI Grid: Row 2 (3 Cards) -->
+    <section aria-label="Secondary telemetry" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <!-- Field 5: Cumulative Water Used -->
+      <div class="card-surface rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Cumulative Water Used (Field 5)</span>
+          <div class="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center">
+            <i data-lucide="cup-soda" class="w-4 h-4 text-blue-600"></i>
+          </div>
+        </div>
+        <div class="flex items-baseline gap-1.5 tabular-nums">
+          <span id="kpiTotalWaterVal" class="text-3xl font-bold tracking-tight text-slate-900">--</span>
+          <span class="text-base font-medium text-slate-500">Liters</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+          <span class="text-xs font-medium text-slate-600">Session Total</span>
+          <span id="kpiTotalWaterGal" class="text-xs font-medium text-slate-500 tabular-nums">-- Gal</span>
         </div>
       </div>
 
-      <!-- Field 5: Water Used -->
-      <div class="col-xl-4 col-md-6">
-        <div class="card metric-card h-100">
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-              <span class="metric-label">Cumulative Water Used (Field 5)</span>
-              <div class="metric-icon-box text-primary">
-                <i class="fa-solid fa-glass-water"></i>
-              </div>
-            </div>
-            <div class="d-flex align-items-baseline gap-2 mb-2">
-              <h2 id="valWaterUsed" class="metric-value mb-0">--</h2>
-              <span class="metric-unit">Liters</span>
-            </div>
-            <div class="d-flex align-items-center justify-content-between">
-              <small class="text-muted-custom">Session Total</small>
-              <small id="waterGallons" class="text-muted-custom">-- Gal</small>
-            </div>
+      <!-- Field 6: Pump Status -->
+      <div class="card-surface rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Pump Status (Field 6)</span>
+          <div class="w-8 h-8 rounded-lg bg-amber-50 border border-amber-100 flex items-center justify-center">
+            <i data-lucide="zap" class="w-4 h-4 text-amber-600"></i>
           </div>
+        </div>
+        <div class="flex items-baseline gap-2 tabular-nums">
+          <span id="kpiPumpVal" class="text-3xl font-bold tracking-tight text-slate-900">--</span>
+          <span class="text-xs font-medium text-slate-500">(1=ON, 0=OFF)</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+          <span id="kpiPumpBadge" class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+            CHECKING...
+          </span>
+          <span class="text-xs font-medium text-slate-500">Relay GPIO 26</span>
         </div>
       </div>
 
-      <!-- Field 6: Pump Status Card -->
-      <div class="col-xl-4 col-md-6">
-        <div class="card metric-card h-100">
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-              <span class="metric-label">Pump Status (Field 6)</span>
-              <div class="metric-icon-box text-warning">
-                <i class="fa-solid fa-bolt"></i>
-              </div>
-            </div>
-            <div class="d-flex align-items-baseline gap-2 mb-2">
-              <h2 id="valPumpStatus" class="metric-value mb-0">--</h2>
-              <span class="metric-unit">(1=ON, 0=OFF)</span>
-            </div>
-            <div class="d-flex align-items-center justify-content-between">
-              <span id="pumpDetailBadge" class="badge bg-secondary">Checking Status</span>
-              <small class="text-muted-custom">Relay GPIO 18</small>
-            </div>
+      <!-- Field 7: Soil Raw ADC -->
+      <div class="card-surface rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Soil Raw ADC (Field 7)</span>
+          <div class="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center">
+            <i data-lucide="cpu" class="w-4 h-4 text-emerald-600"></i>
           </div>
+        </div>
+        <div class="flex items-baseline gap-2 tabular-nums">
+          <span id="kpiAdcVal" class="text-3xl font-bold tracking-tight text-slate-900">--</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
+            Soil Sensor Raw ADC
+          </span>
+          <span id="kpiAdcTime" class="text-xs font-medium text-slate-500 tabular-nums">Never synced</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tree Irrigation History & Logs -->
+    <section class="card-surface rounded-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-white">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center">
+            <i data-lucide="clipboard-list" class="w-4 h-4 text-emerald-600"></i>
+          </div>
+          <h2 class="text-base font-semibold text-slate-900">Tree Irrigation History &amp; Logs</h2>
+          <span id="sessionCountBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200 tabular-nums">
+            0 Sessions
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="logTotalBadge" class="inline-flex items-center px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 tabular-nums">
+            Total: 0.00 L
+          </span>
+          <button id="exportCsvBtn" type="button" title="Export logs as CSV"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            CSV
+          </button>
+          <button id="clearLogsBtn" type="button" title="Clear irrigation logs"
+            class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 flex items-center justify-center transition-colors">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
         </div>
       </div>
 
-      <!-- Field 7: Irrigation Status Card -->
-      <div class="col-xl-4 col-md-12">
-        <div class="card metric-card h-100">
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-              <span class="metric-label">Irrigation Status (Field 7)</span>
-              <div class="metric-icon-box text-success">
-                <i class="fa-solid fa-circle-check"></i>
-              </div>
-            </div>
-            <div class="d-flex align-items-baseline gap-2 mb-2">
-              <h2 id="valIrrigationStatus" class="metric-value mb-0" style="font-size: 1.7rem;">--</h2>
-            </div>
-            <div class="d-flex align-items-center justify-content-between">
-              <span id="irrigationDetailBadge" class="badge bg-secondary">System Telemetry</span>
-              <small id="lastUpdatedTime" class="text-muted-custom">Never updated</small>
-            </div>
-          </div>
-        </div>
+      <div class="overflow-x-auto bg-white">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <th class="py-3 px-5">Time</th>
+              <th class="py-3 px-4">Tree / Crop</th>
+              <th class="py-3 px-4">Growth Stage</th>
+              <th class="py-3 px-4">Target Dose</th>
+              <th class="py-3 px-4">Pulses (YFS401)</th>
+              <th class="py-3 px-4">Trigger</th>
+              <th class="py-3 px-5 text-right">Status</th>
+            </tr>
+          </thead>
+          <tbody id="logsTableBody" class="divide-y divide-slate-100 text-sm">
+            <tr>
+              <td colspan="7" class="py-8 px-5 text-center text-xs text-slate-500">
+                No irrigation sessions recorded yet. Click <strong>Dose</strong> above to dispatch a watering cycle.
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-    </div>
+    </section>
 
-    <!-- Charts Section -->
-    <div class="row g-3">
-      <!-- Chart 1: Soil Moisture & Pump Status -->
-      <div class="col-lg-8">
-        <div class="card chart-card h-100">
-          <div class="card-header d-flex justify-content-between align-items-center bg-transparent border-0 pt-3 px-3">
-            <h6 class="fw-bold mb-0 text-light">
-              <i class="fa-solid fa-chart-line text-emerald me-2"></i>Soil Moisture vs. Pump Activity
-            </h6>
-            <span class="badge bg-dark border text-muted-custom">Fields 1 & 6</span>
-          </div>
-          <div class="card-body px-3 pb-3">
-            <div class="chart-container" style="position: relative; height: 280px;">
-              <canvas id="moisturePumpChart"></canvas>
+    <!-- Charts Row: Soil Moisture vs Pump Activity + Water Flow Dynamics -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Soil Moisture vs Pump Activity -->
+      <div class="card-surface rounded-2xl p-5 lg:col-span-8 flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center">
+              <i data-lucide="trending-up" class="w-4 h-4 text-emerald-600"></i>
             </div>
+            <h2 class="text-base font-semibold text-slate-900">Soil Moisture vs. Pump Activity</h2>
           </div>
+          <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200">
+            Fields 1 &amp; 6
+          </span>
         </div>
-      </div>
-
-      <!-- Chart 2: Flow Rate & Water Used -->
-      <div class="col-lg-4">
-        <div class="card chart-card h-100">
-          <div class="card-header d-flex justify-content-between align-items-center bg-transparent border-0 pt-3 px-3">
-            <h6 class="fw-bold mb-0 text-light">
-              <i class="fa-solid fa-water text-cyan me-2"></i>Water Flow Dynamics
-            </h6>
-            <span class="badge bg-dark border text-muted-custom">Fields 4 & 5</span>
-          </div>
-          <div class="card-body px-3 pb-3">
-            <div class="chart-container" style="position: relative; height: 280px;">
-              <canvas id="flowChart"></canvas>
-            </div>
-          </div>
+        <div class="relative h-72 w-full">
+          <canvas id="moisturePumpChart"></canvas>
         </div>
       </div>
 
-      <!-- Chart 3: Temperature & Humidity -->
-      <div class="col-12">
-        <div class="card chart-card">
-          <div class="card-header d-flex justify-content-between align-items-center bg-transparent border-0 pt-3 px-3">
-            <h6 class="fw-bold mb-0 text-light">
-              <i class="fa-solid fa-temperature-low text-warning me-2"></i>Microclimate: Temperature & Humidity
-            </h6>
-            <span class="badge bg-dark border text-muted-custom">Fields 2 & 3</span>
-          </div>
-          <div class="card-body px-3 pb-3">
-            <div class="chart-container" style="position: relative; height: 220px;">
-              <canvas id="weatherChart"></canvas>
+      <!-- Water Flow Dynamics -->
+      <div class="card-surface rounded-2xl p-5 lg:col-span-4 flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-sky-50 border border-sky-100 flex items-center justify-center">
+              <i data-lucide="waves" class="w-4 h-4 text-sky-600"></i>
             </div>
+            <h2 class="text-base font-semibold text-slate-900">Water Flow Dynamics</h2>
           </div>
+          <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200">
+            Fields 4 &amp; 5
+          </span>
+        </div>
+        <div class="relative h-72 w-full">
+          <canvas id="waterFlowChart"></canvas>
         </div>
       </div>
-    </div>
+    </section>
+
+    <!-- Microclimate Chart -->
+    <section class="card-surface rounded-2xl p-5 flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-50 border border-amber-100 flex items-center justify-center">
+            <i data-lucide="sun" class="w-4 h-4 text-amber-600"></i>
+          </div>
+          <h2 class="text-base font-semibold text-slate-900">Microclimate: Temperature &amp; Humidity</h2>
+        </div>
+        <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200">
+          Fields 2 &amp; 3
+        </span>
+      </div>
+      <div class="relative h-64 w-full">
+        <canvas id="microclimateChart"></canvas>
+      </div>
+    </section>
   </main>
 
-  <!-- Settings Modal (All Keys & Channel ID Editable) -->
-  <div class="modal fade" id="settingsModal" tabindex="-1" aria-labelledby="settingsModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content border-dark-subtle bg-card-dark text-light">
-        <div class="modal-header border-bottom border-dark-subtle">
-          <h5 class="modal-title fw-bold" id="settingsModalLabel">
-            <i class="fa-solid fa-sliders text-emerald me-2"></i>ThingSpeak Configuration
-          </h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <!-- Channel ID (Editable) -->
-          <div class="mb-3">
-            <label class="form-label text-muted-custom small fw-semibold">ThingSpeak Channel ID</label>
-            <input type="number" id="inputChannelId" class="form-control bg-dark border-secondary text-light font-monospace" placeholder="3521768">
-            <div class="form-text text-muted-custom">Your numerical ThingSpeak channel number.</div>
+  <!-- Modal: Add Tree / Crop Profile -->
+  <div id="addTreeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center">
+            <i data-lucide="sprout" class="w-4 h-4 text-emerald-600"></i>
           </div>
-
-          <!-- Read API Key (Editable) -->
-          <div class="mb-3">
-            <label class="form-label text-muted-custom small fw-semibold">ThingSpeak Read API Key (Required for Private Channel)</label>
-            <div class="input-group">
-              <input type="password" id="inputReadKey" class="form-control bg-dark border-secondary text-light font-monospace" placeholder="e.g. 8K49M2..." autocomplete="off">
-              <button class="btn btn-outline-secondary" type="button" id="toggleKeyVisibility" title="Toggle visibility">
-                <i class="fa-solid fa-eye"></i>
-              </button>
-            </div>
-            <div class="form-text text-muted-custom">
-              Found under: <strong>ThingSpeak &rarr; Channel &rarr; API Keys &rarr; Read API Keys</strong>.
-            </div>
-          </div>
-
-          <!-- Write API Key (Editable) -->
-          <div class="mb-3">
-            <label class="form-label text-muted-custom small fw-semibold">ThingSpeak Write API Key (Field 8 Pump Control)</label>
-            <div class="input-group">
-              <input type="password" id="inputWriteKey" class="form-control bg-dark border-secondary text-light font-monospace" placeholder="e.g. 2Z7N8Q6R030OFF3H" autocomplete="off">
-              <button class="btn btn-outline-secondary" type="button" id="toggleWriteKeyVisibility" title="Toggle visibility">
-                <i class="fa-solid fa-eye"></i>
-              </button>
-            </div>
-            <div class="form-text text-muted-custom">Used to dispatch pump ON/OFF commands to Field 8.</div>
-          </div>
-
-          <div id="settingsAlert" class="alert d-none py-2 px-3 small"></div>
+          <h3 class="text-base font-semibold text-slate-900">Add Tree / Crop Profile</h3>
         </div>
-        <div class="modal-footer border-top border-dark-subtle">
-          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
-          <button type="button" id="saveKeyBtn" class="btn btn-emerald btn-sm" onclick="saveSettings()">Save Configuration</button>
+        <button id="closeAddTreeModal" type="button" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="addTreeForm" class="p-5 space-y-4">
+        <div>
+          <label for="newCropName" class="block text-xs font-semibold text-slate-700 mb-1.5">Tree / Crop Name</label>
+          <input id="newCropName" type="text" required placeholder="e.g., Banana, Mango, Lemon Tree"
+            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
         </div>
+        
+        <div>
+          <label for="newCropStage" class="block text-xs font-semibold text-slate-700 mb-1.5">Growth Stage</label>
+          <select id="newCropStage"
+            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+            <option value="Initial / Seedling">Initial / Seedling</option>
+            <option value="Vegetative / Early Growth">Vegetative / Early Growth</option>
+            <option value="Flowering / Mid-Season">Flowering / Mid-Season</option>
+            <option value="Fruiting / Bulking">Fruiting / Bulking</option>
+            <option value="Ripening / Late Season">Ripening / Late Season</option>
+            <option value="Harvest / Maturation">Harvest / Maturation</option>
+            <option value="custom">✏️ Other / Custom Growth Stage...</option>
+          </select>
+          <input id="customCropStageInput" type="text" placeholder="Enter custom growth stage name"
+            class="w-full px-3 py-2 mt-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 hidden" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="newCropDose" class="block text-xs font-semibold text-slate-700 mb-1.5">Target Dose (mL)</label>
+            <input id="newCropDose" type="number" min="20" max="10000" step="10" value="150" required
+              class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 tabular-nums" />
+          </div>
+          <div>
+            <label for="newCropFactor" class="block text-xs font-semibold text-slate-700 mb-1.5">Calibration (p/mL)</label>
+            <input id="newCropFactor" type="number" step="0.01" value="5.88" required
+              class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 tabular-nums" />
+          </div>
+        </div>
+
+        <div class="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2.5 text-xs text-slate-600 tabular-nums">
+          Calculated YFS401 calibration: <strong id="newCropPulsesPreview" class="text-slate-900">882 pulses</strong> (5.88 pulses/mL)
+        </div>
+
+        <div id="addTreeAlert" class="text-xs text-rose-600 hidden"></div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button id="cancelAddTreeBtn" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50">
+            Cancel
+          </button>
+          <button type="submit"
+            class="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700">
+            Save Crop Profile
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Configure Key & Channel Settings -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center">
+            <i data-lucide="sliders" class="w-4 h-4 text-emerald-600"></i>
+          </div>
+          <h3 class="text-base font-semibold text-slate-900">Channel &amp; ThingSpeak Settings</h3>
+        </div>
+        <button id="closeSettingsModal" type="button" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="settingsForm" class="p-5 space-y-4">
+        <div>
+          <label for="inputChannelId" class="block text-xs font-semibold text-slate-700 mb-1.5">ThingSpeak Channel ID</label>
+          <input id="inputChannelId" type="text" value="{{ channel_id }}" required
+            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 tabular-nums font-mono" />
+        </div>
+        <div>
+          <label for="inputReadKey" class="block text-xs font-semibold text-slate-700 mb-1.5">ThingSpeak Read API Key (Private Channel)</label>
+          <div class="relative">
+            <input id="inputReadKey" type="password" placeholder="e.g. LPNRWPA78YIHQBIH"
+              class="w-full px-3 py-2 pr-10 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 font-mono" />
+            <button id="toggleReadKeyVisibility" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">Found under Channel 3521768 &rarr; API Keys &rarr; Read API Keys.</p>
+        </div>
+        <div>
+          <label for="inputWriteKey" class="block text-xs font-semibold text-slate-700 mb-1.5">ThingSpeak Write API Key (Field 8 Commands)</label>
+          <div class="relative">
+            <input id="inputWriteKey" type="password" placeholder="e.g. 2Z7N8Q6R030OFF3H"
+              class="w-full px-3 py-2 pr-10 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 font-mono" />
+            <button id="toggleWriteKeyVisibility" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">Used to dispatch target dose pulse counts to Field 8.</p>
+        </div>
+
+        <div id="settingsAlert" class="text-xs text-rose-600 hidden"></div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button id="cancelSettingsBtn" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50">
+            Cancel
+          </button>
+          <button type="submit"
+            class="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700">
+            Save Configuration
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Clear Logs Confirmation -->
+  <div id="clearLogsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-sm overflow-hidden p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-lg bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0">
+          <i data-lucide="trash-2" class="w-4 h-4 text-rose-600"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-semibold text-slate-900">Clear Irrigation Logs?</h3>
+          <p class="text-xs text-slate-600 mt-1">This permanently removes all displayed session entries from the history database.</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="cancelClearLogsBtn" type="button"
+          class="px-3.5 py-2 rounded-lg text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50">
+          Cancel
+        </button>
+        <button id="confirmClearLogsBtn" type="button"
+          class="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700">
+          Clear All Logs
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification Container -->
-  <div class="toast-container position-fixed bottom-0 end-0 p-3">
-    <div id="statusToast" class="toast align-items-center text-bg-dark border-0 shadow" role="alert" aria-live="assertive" aria-atomic="true">
-      <div class="d-flex">
-        <div class="toast-body" id="toastMessage">
-          Notification message
-        </div>
-        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-      </div>
-    </div>
-  </div>
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Bootstrap 5 JS Bundle -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-  <!-- Chart.js 4 -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <!-- Custom Dashboard Script -->
+  <!-- Custom Dashboard Script Connected to Backend -->
   <script src="/static/js/dashboard.js"></script>
 </body>
 </html>
