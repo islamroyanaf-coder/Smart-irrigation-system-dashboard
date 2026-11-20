@@ -1093,12 +1093,42 @@ function updateTelemetryKPIs(latest, currentMode) {
     }
   }
 
-  // Field 7: Soil Sensor Raw ADC
+  // Field 7: Soil Sensor Raw ADC or Irrigation Status
   const adc = latest.irrigation_status;
+  const kpiAdcTitle = document.getElementById('kpiAdcTitle');
   const kpiAdcVal = document.getElementById('kpiAdcVal');
+  const kpiAdcBadge = document.getElementById('kpiAdcBadge');
   const kpiAdcTime = document.getElementById('kpiAdcTime');
+
   if (adc !== null && adc !== undefined) {
-    if (kpiAdcVal) kpiAdcVal.innerText = adc;
+    const num = parseFloat(adc);
+    if (!isNaN(num) && num > 100) {
+      // Analog Raw ADC value from ESP32 (e.g. 2650 dry, 1172 wet)
+      if (kpiAdcTitle) kpiAdcTitle.innerText = 'Soil Raw ADC (Field 7)';
+      if (kpiAdcVal) kpiAdcVal.innerText = Math.round(num);
+      if (kpiAdcBadge) {
+        kpiAdcBadge.innerText = 'Soil Sensor Raw ADC';
+        kpiAdcBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+      }
+    } else if (num === 0 || adc === '0') {
+      // Mode / Irrigation Status = 0 (MANUAL)
+      if (kpiAdcTitle) kpiAdcTitle.innerText = 'Irrigation Status (Field 7)';
+      if (kpiAdcVal) kpiAdcVal.innerText = '0 (MANUAL)';
+      if (kpiAdcBadge) {
+        kpiAdcBadge.innerText = 'Mode: Manual (0)';
+        kpiAdcBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200';
+      }
+    } else if (num === 1 || adc === '1') {
+      // Mode / Irrigation Status = 1 (AUTO)
+      if (kpiAdcTitle) kpiAdcTitle.innerText = 'Irrigation Status (Field 7)';
+      if (kpiAdcVal) kpiAdcVal.innerText = '1 (AUTO)';
+      if (kpiAdcBadge) {
+        kpiAdcBadge.innerText = 'Mode: Auto (1)';
+        kpiAdcBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-sky-50 text-sky-700 border border-sky-200';
+      }
+    } else {
+      if (kpiAdcVal) kpiAdcVal.innerText = adc;
+    }
   }
   if (latest.sensor_timestamp && kpiAdcTime) {
     const d = new Date(latest.sensor_timestamp);
