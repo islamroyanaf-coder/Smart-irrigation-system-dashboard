@@ -18,5 +18,165 @@
     "trigger": "MANUAL_DOSE",
     "status": "DISPATCHED",
     "timestamp": "2026-11-20T11:13:13.838497+00:00"
+  },
+  {
+    "id": "irrig-1795175995",
+    "crop_name": "Tomato",
+    "stage": "Flowering / Mid-Season",
+    "target_ml": 280,
+    "target_pulses": 1646,
+    "trigger": "MANUAL_DOSE",
+    "status": "DISPATCHED",
+    "timestamp": "2026-11-20T11:59:55.593301+00:00"
+  },
+  {
+    "id": "irrig-1795185706",
+    "crop_name": "Tomato",
+    "stage": "Flowering / Mid-Season",
+    "target_ml": 280,
+    "target_pulses": 1646,
+    "trigger": "MANUAL_DOSE",
+    "status": "DISPATCHED",
+    "timestamp": "2026-11-20T14:41:46.555541+00:00"
+  },
+  {
+    "id": "irrig-1795186462",
+    "crop_name": "Chili / Pepper",
+    "stage": "Initial / Vegetative",
+    "target_ml": 140,
+    "target_pulses": 823,
+    "trigger": "MANUAL_DOSE",
+    "status": "DISPATCHED",
+    "timestamp": "2026-11-20T14:54:22.407146+00:00"
+  },
+  {
+    "id": "irrig-1795186812",
+    "crop_name": "Chili / Pepper",
+    "stage": "Initial / Vegetative",
+    "target_ml": 140,
+    "target_pulses": 823,
+    "trigger": "MANUAL_DOSE",
+    "status": "DISPATCHED",
+    "timestamp": "2026-11-20T15:00:12.389261+00:00"
+  },
+  {
+    "id": "irrig-1795186939",
+    "crop_name": "Chili / Pepper",
+    "stage": "Initial / Vegetative",
+    "target_ml": 140,
+    "target_pulses": 823,
+    "trigger": "MANUAL_DOSE",
+    "status": "DISPATCHED",
+    "timestamp": "2026-11-20T15:02:19.870404+00:00"
+  },
+  {
+    "id": "irrig-1795187203",
+    "crop_name": "Chili / Pepper",
+    "stage": "Initial / Vegetative",
+    "target_ml": 140,
+    "target_pulses": 823,
+    "trigger": "MANUAL_DOSE",
+    "status": "DISPATCHED",
+    "timestamp": "2026-11-20T15:06:43.338762+00:00"
+  },
+  {
+    "id": "irrig-1795187299",
+    "crop_name": "Chili / Pepper",
+    "stage": "Initial / Vegetative",
+    "target_ml": 140,
+    "target_pulses": 823,
+    "trigger": "MANUAL_DOSE",
+    "status": "DISPATCHED",
+    "timestamp": "2026-11-20T15:08:19.511697+00:00"
+  },
+  {
+    "id": "irrig-1795188381",
+    "crop_name": "Chili / Pepper",
+    "stage": "Initial / Vegetative",
+    "target_ml": 140,
+    "target_pulses": 823,
+    "trigger": "MANUAL_DOSE",
+    "status": "DISPATCHED",
+    "timestamp": "2026-11-20T15:26:21.475500+00:00"
+  },
+  {
+    "id": "irrig-1795188440",
+    "crop_name": "Chili / Pepper",
+    "stage": "Initial / Vegetative",
+    "target_ml": 140,
+    "target_pulses": 823,
+    "trigger": "MANUAL_DOSE",
+    "status": "DISPATCHED",
+    "timestamp": "2026-11-20T15:27:20.294208+00:00"
+  },
+  {
+    "id": "irrig-1795189192",
+    "crop_name": "Chili / Pepper",
+    "stage": "Initial / Vegetative",
+    "target_ml": 140,
+    "target_pulses": 823,
+    "trigger": "MANUAL_DOSE",
+    "status": "DISPATCHED",
+    "timestamp": "2026-11-20T15:39:52.572219+00:00"
+  },
+  {
+    "id": "irrig-1795191517",
+    "crop_name": "Tomato",
+    "stage": "Initial / Seedling",
+    "target_ml": 150,
+    "target_pulses": 882,
+    "trigger": "MANUAL_DOSE",
+    "status": "DISPATCHED",
+    "timestamp": "2026-11-20T16:18:37.356145+00:00"
+  },
+  {
+    "id": "irrig-1795191582",
+    "crop_name": "Tomato",
+    "stage": "Initial / Seedling",
+    "target_ml": 150,
+    "target_pulses": 882,
+    "trigger": "MANUAL_DOSE",
+    "status": "DISPATCHED",
+    "timestamp": "2026-11-20T16:19:42.691184+00:00"
+  },
+  {
+    "id": "irrig-1795191801",
+    "crop_name": "Banana",
+    "stage": "Harvest / Maturation",
+    "target_ml": 950.0,
+    "target_pulses": 5586,
+    "trigger": "MANUAL_DOSE",
+    "status": "DISPATCHED",
+    "timestamp": "2026-11-20T16:23:21.123833+00:00"
+  },
+  {
+    "id": "irrig-1795192031",
+    "crop_name": "Banana",
+    "stage": "Harvest / Maturation",
+    "target_ml": 950.0,
+    "target_pulses": 5586,
+    "trigger": "MANUAL_DOSE",
+    "status": "DISPATCHED",
+    "timestamp": "2026-11-20T16:27:11.498500+00:00"
+  },
+  {
+    "id": "irrig-1795192790",
+    "crop_name": "Banana",
+    "stage": "Harvest / Maturation",
+    "target_ml": 950.0,
+    "target_pulses": 5586,
+    "trigger": "MANUAL_DOSE",
+    "status": "DISPATCHED",
+    "timestamp": "2026-11-20T16:39:50.714469+00:00"
+  },
+  {
+    "id": "irrig-1795192839",
+    "crop_name": "Banana",
+    "stage": "Harvest / Maturation",
+    "target_ml": 950.0,
+    "target_pulses": 5586,
+    "trigger": "MANUAL_DOSE",
+    "status": "DISPATCHED",
+    "timestamp": "2026-11-20T16:40:39.450237+00:00"
   }
 ]

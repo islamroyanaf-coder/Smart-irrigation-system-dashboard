@@ -150,6 +150,16 @@
       "max_pulses": 882,
       "is_default": true,
       "icon": "fa-leaf"
+    },
+    {
+      "id": "custom-1df6cc4b",
+      "name": "Banana",
+      "stage": "Harvest / Maturation",
+      "target_ml": 950.0,
+      "pulses_per_ml": 5.88,
+      "max_pulses": 5586,
+      "is_default": false,
+      "icon": "fa-tree"
     }
   ]
 }
