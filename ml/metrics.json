@@ -1,0 +1,64 @@
+{
+  "trained_at": "2026-12-18T15:06:01.505726+00:00",
+  "dataset_counts": {
+    "kaggle_tomato_chilli_total": 5219,
+    "kaggle_train": 4175,
+    "kaggle_test": 1044,
+    "synthetic_edge_cases": 800,
+    "real_esp32_train": 1400,
+    "real_esp32_heldout_test": 600
+  },
+  "model_comparison": {
+    "RandomForest": {
+      "kaggle_test_accuracy": 1.0,
+      "kaggle_test_macro_f1": 1.0,
+      "real_esp32_test_accuracy": 0.9917
+    },
+    "DecisionTree": {
+      "kaggle_test_accuracy": 1.0,
+      "kaggle_test_macro_f1": 1.0,
+      "real_esp32_test_accuracy": 0.9917
+    },
+    "LogisticRegression": {
+      "kaggle_test_accuracy": 0.9349,
+      "kaggle_test_macro_f1": 0.6811,
+      "real_esp32_test_accuracy": 0.5817
+    }
+  },
+  "selected_model": "RandomForest",
+  "feature_importance": {
+    "soil_moisture": 0.0621,
+    "temperature": 0.454,
+    "humidity": 0.15,
+    "et0": 0.2748,
+    "rain": 0.0372,
+    "crop_code": 0.0064,
+    "stage_code": 0.0155
+  },
+  "kaggle_confusion_matrix_0_1_2_3": [
+    [
+      525,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      16,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      383,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      120
+    ]
+  ]
+}

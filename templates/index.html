@@ -2,8 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Smart Irrigation &amp; Crop Manager</title>
+  <!-- PWA Meta & Icons -->
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SmartIrrigation" />
+  <link rel="apple-touch-icon" href="/static/icons/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -55,24 +64,36 @@
           <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-900 truncate">
             Smart Irrigation &amp; Crop Manager
           </h1>
-          <span id="channelBadge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200 tabular-nums">
-            Channel: #{{ channel_id }}
+          <span id="channelBadge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Database Engine (SQLite)
           </span>
         </div>
       </div>
 
       <!-- Right Controls -->
       <div class="flex items-center gap-2 shrink-0">
-        <button id="boardStatusBtn" type="button" title="ESP32 hardware connection status"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors">
+        <button id="boardStatusBtn" type="button" title="ESP32 hardware connection status. Click to view network IPs."
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors cursor-pointer">
           <span id="boardStatusDot" class="w-2 h-2 rounded-full bg-rose-500"></span>
           <span id="boardStatusText">Connecting...</span>
         </button>
 
-        <div class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200 tabular-nums" title="ThingSpeak 15s sync interval">
-          <i data-lucide="history" class="w-3.5 h-3.5 text-slate-400"></i>
-          <span>Next sync: <strong id="syncCountdown" class="font-semibold text-slate-800">15s</strong></span>
+        <div class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200 tabular-nums" title="Live sync interval">
+          <i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-500"></i>
+          <span>Live Sync: <strong id="syncCountdown" class="font-semibold text-slate-800">3s</strong></span>
         </div>
+
+        <button id="installAppBtn" type="button" title="Install as Mobile / Desktop App"
+          class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs transition-colors cursor-pointer">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Install App</span>
+        </button>
+
+        <button id="alertsBellBtn" type="button" title="Sensor Damage Alerts &amp; Notifications"
+          class="relative w-9 h-9 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+          <span id="alertsUnreadBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center tabular-nums shadow-xs">0</span>
+        </button>
 
         <button id="refreshBtn" type="button" title="Sync sensor readings now"
           class="w-9 h-9 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 flex items-center justify-center transition-colors">
@@ -108,6 +129,25 @@
       </div>
     </section>
 
+    <!-- Sensor Damage / Hardware Fault Alert Banner -->
+    <section id="sensorFaultBanner" class="rounded-xl bg-rose-50 border border-rose-300 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hidden shadow-xs">
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+          <i data-lucide="shield-alert" class="w-4 h-4"></i>
+        </div>
+        <div class="text-sm text-rose-950 leading-snug">
+          <span class="font-bold">Sensor Damage / Fault Detected:</span>
+          <span id="sensorFaultBannerText">Checking sensor diagnostics...</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0 pl-11 sm:pl-0">
+        <button id="bannerViewAlertsBtn" type="button"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 transition-colors cursor-pointer">
+          View Alerts
+        </button>
+      </div>
+    </section>
+
     <!-- Unified Command Center: Crop Dosing & Pump Relay -->
     <section class="card-surface rounded-2xl p-5 sm:p-6 space-y-4">
       <!-- Top Row: Crop Context + Live Relay Status -->
@@ -122,10 +162,12 @@
             </p>
             <div class="flex flex-wrap items-center gap-2">
               <h2 id="selectedCropName" class="text-xl font-bold text-slate-900 tracking-tight">Tomato</h2>
-              <select id="stageSelect" aria-label="Growth stage"
-                class="text-xs font-medium bg-white text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
-                <!-- Dynamically loaded with all stages for this crop -->
-              </select>
+              <span id="computedStageBadge"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 tabular-nums"
+                title="Automatically calculated from planting date">
+                <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-emerald-600"></i>
+                <span id="computedStageText">Day 0 • Initial / Seedling</span>
+              </span>
               <span class="hidden sm:inline-block h-4 w-px bg-slate-200 mx-0.5"></span>
               <span id="relayStateBadge"
                 class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold tracking-wide bg-slate-100 text-slate-700 border border-slate-200">
@@ -135,6 +177,18 @@
               <span id="pumpModeBadge"
                 class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
                 Mode: AUTO (Dose &amp; Soak)
+              </span>
+              <span id="rainStateBadge"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200"
+                title="Rain Sensor on ESP32 GPIO 25">
+                <i data-lucide="cloud-rain" class="w-3.5 h-3.5 text-slate-500"></i>
+                <span id="rainStateText">Rain (25): Dry</span>
+              </span>
+              <span id="et0StateBadge"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 tabular-nums"
+                title="Dynamic Romanenko Reference Evapotranspiration from DHT11 Temp &amp; Humidity">
+                <i data-lucide="sun" class="w-3.5 h-3.5 text-emerald-600"></i>
+                <span id="et0StateText">ET&#8320;: 6.00 mm/d (1.00x)</span>
               </span>
             </div>
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 tabular-nums">
@@ -148,21 +202,32 @@
                 Max Pulses: <strong id="maxPulsesText" class="font-semibold text-slate-900">882 pulses</strong>
               </span>
               <span class="text-slate-300">•</span>
-              <span class="text-slate-500">(5.88 pulses/mL)</span>
+              <span class="text-slate-500">(21.82 pulses/mL)</span>
+              <span id="effectiveDoseHint" class="text-emerald-700 font-medium hidden"></span>
             </div>
+            <p id="cropStageScheduleHint" class="text-[11px] text-slate-500 tabular-nums"></p>
           </div>
         </div>
       </div>
 
       <!-- Unified Action Toolbar -->
       <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-        <!-- Crop & Dose Controls -->
+        <!-- Crop & Planting Date Controls -->
         <div class="flex flex-wrap items-center gap-2">
           <div class="relative">
             <select id="cropSelect" aria-label="Choose Tree or Crop"
               class="appearance-none bg-white border border-slate-300 hover:border-slate-400 text-slate-700 text-xs font-medium rounded-lg pl-3 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 cursor-pointer">
             </select>
             <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"></i>
+          </div>
+
+          <div class="inline-flex items-center gap-1.5 bg-white border border-slate-300 hover:border-slate-400 rounded-lg px-2.5 py-1.5 text-xs focus-within:ring-2 focus-within:ring-emerald-500/30 focus-within:border-emerald-500">
+            <label for="plantingDateInput" class="text-slate-500 font-medium whitespace-nowrap flex items-center gap-1">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>Planted:</span>
+            </label>
+            <input id="plantingDateInput" type="date" aria-label="Planting Date"
+              class="bg-transparent text-slate-800 font-semibold focus:outline-none cursor-pointer tabular-nums" />
           </div>
 
           <button id="openAddTreeBtn" type="button"
@@ -205,7 +270,7 @@
         <div class="flex justify-between text-xs text-slate-500 mb-1">
           <span id="cooldownText" class="flex items-center gap-1.5">
             <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin text-emerald-600"></i>
-            Transmitting command to ThingSpeak Field 8...
+            Transmitting command to ESP32 Hardware...
           </span>
           <span id="cooldownTimer" class="font-bold text-emerald-600 tabular-nums">15s</span>
         </div>
@@ -318,8 +383,12 @@
           <span class="text-base font-medium text-slate-500">Liters</span>
         </div>
         <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
-          <span class="text-xs font-medium text-slate-600">Session Total</span>
           <span id="kpiTotalWaterGal" class="text-xs font-medium text-slate-500 tabular-nums">-- Gal</span>
+          <button id="resetTotalWaterBtn" type="button" title="Reset cumulative water meter to 0.00 L"
+            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold text-slate-600 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 transition-colors cursor-pointer">
+            <i data-lucide="rotate-ccw" class="w-3 h-3 text-slate-500"></i>
+            Reset Meter
+          </button>
         </div>
       </div>
 
@@ -363,6 +432,63 @@
       </div>
     </section>
 
+    <!-- AI Field Advisor Card (Stage-Aware Microclimate Stress + Dry-Down ETA + Stage Care) -->
+    <section aria-label="AI Field Advisor" class="card-surface rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="aiAdvisorIconWrap" class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              AI Field Advisor (Random Forest • Kaggle + Live ESP32)
+            </p>
+            <div class="flex flex-wrap items-center gap-2 mt-0.5">
+              <span id="aiStressBadge"
+                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Evaluating...
+              </span>
+              <span id="aiConfidenceBadge"
+                class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 tabular-nums">
+                Confidence: --%
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="aiNextEtaBadge"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 tabular-nums"
+            title="Estimated time until soil reaches watering trigger based on moisture curve and ET0">
+            <i data-lucide="clock" class="w-3.5 h-3.5 text-sky-600"></i>
+            <span>Next Irrigation: <strong id="aiNextEtaText">--</strong></span>
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t border-slate-100">
+        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-1">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            <i data-lucide="sun-medium" class="w-3.5 h-3.5 text-amber-600"></i>
+            Recommended Field Action
+          </p>
+          <p id="aiFieldActionText" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Waiting for live sensor telemetry to generate open-field microclimate advice...
+          </p>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-1">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            <i data-lucide="sprout" class="w-3.5 h-3.5 text-emerald-600"></i>
+            Growth-Stage Field Care
+          </p>
+          <p id="aiStageTipText" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Calculating open-field care checklist from active transplanting date...
+          </p>
+        </div>
+      </div>
+    </section>
+
     <!-- Tree Irrigation History & Logs -->
     <section class="card-surface rounded-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-white">
@@ -377,6 +503,25 @@
         </div>
 
         <div class="flex items-center gap-2">
+          <!-- Top Pagination Quick Controls -->
+          <div class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg p-0.5 text-xs">
+            <button id="topHistoryPrevBtn" type="button" title="Previous page" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 hover:bg-white font-medium disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center gap-1 cursor-pointer">
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+              <span>Prev</span>
+            </button>
+            <span id="topHistoryPageIndicator" class="px-2 py-1 font-semibold text-slate-800 tabular-nums select-none border-x border-slate-200/60">
+              Page 1 of 1
+            </span>
+            <button id="topHistoryNextBtn" type="button" title="Next page" class="px-2.5 py-1 rounded-md text-emerald-700 hover:text-emerald-900 hover:bg-white font-semibold disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center gap-1 cursor-pointer">
+              <span>Next</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+            <button id="topHistoryForwardBtn" type="button" title="Forward to last page" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 hover:bg-white font-medium disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center gap-0.5 cursor-pointer">
+              <span>Forward</span>
+              <i data-lucide="chevrons-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
           <span id="logTotalBadge" class="inline-flex items-center px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 tabular-nums">
             Total: 0.00 L
           </span>
@@ -401,18 +546,67 @@
               <th class="py-3 px-4">Growth Stage</th>
               <th class="py-3 px-4">Target Dose</th>
               <th class="py-3 px-4">Pulses (YFS401)</th>
+              <th class="py-3 px-4">Motor Run Time</th>
               <th class="py-3 px-4">Trigger</th>
               <th class="py-3 px-5 text-right">Status</th>
             </tr>
           </thead>
           <tbody id="logsTableBody" class="divide-y divide-slate-100 text-sm">
             <tr>
-              <td colspan="7" class="py-8 px-5 text-center text-xs text-slate-500">
+              <td colspan="8" class="py-8 px-5 text-center text-xs text-slate-500">
                 No irrigation sessions recorded yet. Click <strong>Dose</strong> above to dispatch a watering cycle.
               </td>
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <!-- Pagination Footer -->
+      <div id="historyPagination" class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+        <div class="flex items-center gap-1.5 font-medium">
+          <span>Showing</span>
+          <span id="historyPageRange" class="font-semibold text-slate-900 tabular-nums">0–0</span>
+          <span>of</span>
+          <span id="historyTotalCount" class="font-semibold text-slate-900 tabular-nums">0</span>
+          <span>sessions</span>
+          <span class="text-slate-300 mx-1">•</span>
+          <span class="text-slate-500">10 per page</span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <!-- First Page -->
+          <button id="historyFirstBtn" type="button" title="First page"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-medium hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition-colors shadow-xs cursor-pointer">
+            <i data-lucide="chevrons-left" class="w-3.5 h-3.5"></i>
+            First
+          </button>
+
+          <!-- Previous Page -->
+          <button id="historyPrevBtn" type="button" title="Previous page"
+            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-medium hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition-colors shadow-xs cursor-pointer">
+            <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+            Prev
+          </button>
+          
+          <!-- Page Number Buttons -->
+          <div id="historyPageNumbers" class="flex items-center gap-1">
+            <!-- Dynamically populated page buttons -->
+          </div>
+
+          <!-- Next Page Button -->
+          <button id="historyNextBtn" type="button" title="Next page"
+            class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 font-semibold hover:bg-emerald-100 hover:border-emerald-400 disabled:opacity-40 disabled:pointer-events-none transition-colors shadow-xs cursor-pointer">
+            <span>Next</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-emerald-600"></i>
+          </button>
+
+          <!-- Forward / Last Page Button -->
+          <button id="historyForwardBtn" type="button" title="Forward to last page"
+            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-medium hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition-colors shadow-xs cursor-pointer">
+            <span>Forward</span>
+            <i data-lucide="chevrons-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -427,9 +621,15 @@
             </div>
             <h2 class="text-base font-semibold text-slate-900">Soil Moisture vs. Pump Activity</h2>
           </div>
-          <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200">
-            Fields 1 &amp; 6
-          </span>
+          <div class="flex items-center gap-2">
+            <div class="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200 text-xs">
+              <button type="button" class="chart-type-toggle px-2 py-0.5 rounded-md font-semibold text-slate-800 bg-white shadow-xs" data-chart="moisture" data-type="bar">📊 Bar</button>
+              <button type="button" class="chart-type-toggle px-2 py-0.5 rounded-md font-medium text-slate-500 hover:text-slate-700" data-chart="moisture" data-type="line">📈 Line</button>
+            </div>
+            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200">
+              Fields 1 &amp; 6
+            </span>
+          </div>
         </div>
         <div class="relative h-72 w-full">
           <canvas id="moisturePumpChart"></canvas>
@@ -445,9 +645,15 @@
             </div>
             <h2 class="text-base font-semibold text-slate-900">Water Flow Dynamics</h2>
           </div>
-          <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200">
-            Fields 4 &amp; 5
-          </span>
+          <div class="flex items-center gap-2">
+            <div class="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200 text-xs">
+              <button type="button" class="chart-type-toggle px-2 py-0.5 rounded-md font-semibold text-slate-800 bg-white shadow-xs" data-chart="flow" data-type="bar">📊 Bar</button>
+              <button type="button" class="chart-type-toggle px-2 py-0.5 rounded-md font-medium text-slate-500 hover:text-slate-700" data-chart="flow" data-type="line">📈 Line</button>
+            </div>
+            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200">
+              Fields 4 &amp; 5
+            </span>
+          </div>
         </div>
         <div class="relative h-72 w-full">
           <canvas id="waterFlowChart"></canvas>
@@ -464,9 +670,15 @@
           </div>
           <h2 class="text-base font-semibold text-slate-900">Microclimate: Temperature &amp; Humidity</h2>
         </div>
-        <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200">
-          Fields 2 &amp; 3
-        </span>
+        <div class="flex items-center gap-2">
+          <div class="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200 text-xs">
+            <button type="button" class="chart-type-toggle px-2 py-0.5 rounded-md font-semibold text-slate-800 bg-white shadow-xs" data-chart="weather" data-type="bar">📊 Bar</button>
+            <button type="button" class="chart-type-toggle px-2 py-0.5 rounded-md font-medium text-slate-500 hover:text-slate-700" data-chart="weather" data-type="line">📈 Line</button>
+          </div>
+          <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200">
+            Fields 2 &amp; 3
+          </span>
+        </div>
       </div>
       <div class="relative h-64 w-full">
         <canvas id="microclimateChart"></canvas>
@@ -494,6 +706,12 @@
           <input id="newCropName" type="text" required placeholder="e.g., Banana, Mango, Lemon Tree"
             class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
         </div>
+
+        <div>
+          <label for="newCropPlantingDate" class="block text-xs font-semibold text-slate-700 mb-1.5">Planting Date</label>
+          <input id="newCropPlantingDate" type="date"
+            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 tabular-nums" />
+        </div>
         
         <div>
           <label for="newCropStage" class="block text-xs font-semibold text-slate-700 mb-1.5">Growth Stage</label>
@@ -519,13 +737,13 @@
           </div>
           <div>
             <label for="newCropFactor" class="block text-xs font-semibold text-slate-700 mb-1.5">Calibration (p/mL)</label>
-            <input id="newCropFactor" type="number" step="0.01" value="5.88" required
+            <input id="newCropFactor" type="number" step="0.01" value="21.82" required
               class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 tabular-nums" />
           </div>
         </div>
 
         <div class="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2.5 text-xs text-slate-600 tabular-nums">
-          Calculated YFS401 calibration: <strong id="newCropPulsesPreview" class="text-slate-900">882 pulses</strong> (5.88 pulses/mL)
+          Calculated YFS401 calibration: <strong id="newCropPulsesPreview" class="text-slate-900">3273 pulses</strong> (21.82 pulses/mL)
         </div>
 
         <div id="addTreeAlert" class="text-xs text-rose-600 hidden"></div>
@@ -544,7 +762,7 @@
     </div>
   </div>
 
-  <!-- Modal: Configure Key & Channel Settings -->
+  <!-- Modal: System & Hardware Settings -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
@@ -552,39 +770,88 @@
           <div class="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center">
             <i data-lucide="sliders" class="w-4 h-4 text-emerald-600"></i>
           </div>
-          <h3 class="text-base font-semibold text-slate-900">Channel &amp; ThingSpeak Settings</h3>
+          <h3 class="text-base font-semibold text-slate-900">System &amp; Hardware Settings</h3>
         </div>
         <button id="closeSettingsModal" type="button" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <form id="settingsForm" class="p-5 space-y-4">
-        <div>
-          <label for="inputChannelId" class="block text-xs font-semibold text-slate-700 mb-1.5">ThingSpeak Channel ID</label>
-          <input id="inputChannelId" type="text" value="{{ channel_id }}" required
-            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 tabular-nums font-mono" />
-        </div>
-        <div>
-          <label for="inputReadKey" class="block text-xs font-semibold text-slate-700 mb-1.5">ThingSpeak Read API Key (Private Channel)</label>
-          <div class="relative">
-            <input id="inputReadKey" type="password" placeholder="e.g. LPNRWPA78YIHQBIH"
-              class="w-full px-3 py-2 pr-10 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 font-mono" />
-            <button id="toggleReadKeyVisibility" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-              <i data-lucide="eye" class="w-4 h-4"></i>
-            </button>
+        <!-- Direct Server Info -->
+        <div id="directServerInfoBox" class="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl space-y-2.5">
+          <div class="flex items-center justify-between text-xs font-semibold text-emerald-900">
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="radio" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>Hardware &amp; Server Network IPs</span>
+            </div>
+            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-100 text-emerald-800">
+              Active Sync
+            </span>
           </div>
-          <p class="text-[11px] text-slate-500 mt-1">Found under Channel 3521768 &rarr; API Keys &rarr; Read API Keys.</p>
-        </div>
-        <div>
-          <label for="inputWriteKey" class="block text-xs font-semibold text-slate-700 mb-1.5">ThingSpeak Write API Key (Field 8 Commands)</label>
-          <div class="relative">
-            <input id="inputWriteKey" type="password" placeholder="e.g. 2Z7N8Q6R030OFF3H"
-              class="w-full px-3 py-2 pr-10 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 font-mono" />
-            <button id="toggleWriteKeyVisibility" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-              <i data-lucide="eye" class="w-4 h-4"></i>
-            </button>
+          <div class="text-[11px] text-slate-700 space-y-1.5 font-mono">
+            <div class="flex items-center justify-between gap-2">
+              <span>💻 <strong>Mac Server URL:</strong></span>
+              <span id="displayHubIp" class="bg-white px-2 py-0.5 rounded border border-emerald-200 text-emerald-800 font-semibold select-all">http://192.168.0.101:5050</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span>📱 <strong>Permanent Mobile PWA:</strong></span>
+              <span id="displayHubMdns" class="bg-white px-2 py-0.5 rounded border border-emerald-200 text-emerald-800 font-semibold select-all">http://Royanas-MacBook-Pro.local:5050</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span>📟 <strong>ESP32 Board IP:</strong></span>
+              <a id="displayDeviceIp" href="http://192.168.0.103" target="_blank" rel="noopener noreferrer" class="bg-white px-2 py-0.5 rounded border border-emerald-200 text-blue-600 hover:text-blue-800 underline font-semibold">http://192.168.0.103 ↗</a>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-slate-500">
+              <span>📶 <strong>Direct Hotspot AP:</strong></span>
+              <span>192.168.4.1 (SmartIrrigation_AP)</span>
+            </div>
           </div>
-          <p class="text-[11px] text-slate-500 mt-1">Used to dispatch target dose pulse counts to Field 8.</p>
+        </div>
+
+        <div>
+          <label for="inputDeviceToken" class="block text-xs font-semibold text-slate-700 mb-1.5">Device Secret Key (Security Token)</label>
+          <input id="inputDeviceToken" type="text" placeholder="e.g. irrigation_secret_2026"
+            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 font-mono text-xs" />
+          <p class="text-[11px] text-slate-500 mt-1">Must match the <code>deviceToken</code> configured in your ESP32 Arduino sketch.</p>
+        </div>
+
+        <div>
+          <label for="inputSyncInterval" class="block text-xs font-semibold text-slate-700 mb-1.5">Dashboard Refresh Polling (Seconds)</label>
+          <input id="inputSyncInterval" type="number" min="1" max="60" value="3"
+            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 font-mono text-xs tabular-nums" />
+          <p class="text-[11px] text-slate-500 mt-1">Direct SQLite polling interval. Recommended: 2 to 4 seconds.</p>
+        </div>
+
+        <!-- ntfy Mobile Push Notifications -->
+        <div class="p-3.5 bg-sky-50/70 border border-sky-200 rounded-xl space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 text-xs font-semibold text-sky-950">
+              <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-sky-600"></i>
+              <span>Mobile Lock-Screen Alerts (ntfy)</span>
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer">
+              <input id="inputNtfyEnabled" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+              <span>Enabled</span>
+            </label>
+          </div>
+          <div>
+            <label for="inputNtfyTopic" class="block text-[11px] font-semibold text-slate-700 mb-1">ntfy Topic Name</label>
+            <div class="flex items-center gap-1.5">
+              <input id="inputNtfyTopic" type="text" placeholder="e.g. smart-irrigation-84c2f9"
+                class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 font-mono" />
+              <button id="copyNtfyBtn" type="button" title="Copy topic name"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 shrink-0">
+                Copy
+              </button>
+              <button id="testNtfyBtn" type="button" title="Send test notification to your phone"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white hover:bg-sky-700 shrink-0">
+                Test
+              </button>
+            </div>
+            <p class="text-[10px] text-slate-600 mt-1.5 leading-snug">
+              Install the free <strong>ntfy</strong> app on Android/iPhone and subscribe to this topic name to get sensor damage alerts even when the app is closed or phone is locked.
+            </p>
+          </div>
         </div>
 
         <div id="settingsAlert" class="text-xs text-rose-600 hidden"></div>
@@ -600,6 +867,43 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal: Sensor Damage Alerts & Notification History -->
+  <div id="alertsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-rose-50 border border-rose-200 flex items-center justify-center">
+            <i data-lucide="bell" class="w-4 h-4 text-rose-600"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-semibold text-slate-900">Sensor Alerts &amp; Notifications</h3>
+            <p class="text-[11px] text-slate-500">Live sensor diagnostics &amp; ntfy push history</p>
+          </div>
+        </div>
+        <button id="closeAlertsModal" type="button" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="alertsListContainer" class="p-4 space-y-2.5 overflow-y-auto flex-1 bg-slate-50/60">
+        <p class="text-xs text-slate-500 text-center py-6">All sensors are operating normally.</p>
+      </div>
+
+      <div class="px-5 py-3 border-t border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2">
+        <button id="clearAlertsBtn" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 border border-rose-200 transition-colors">
+          Clear History
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="ackAlertsBtn" type="button"
+            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors">
+            Mark All Read
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -632,6 +936,6 @@
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Custom Dashboard Script Connected to Backend -->
-  <script src="/static/js/dashboard.js"></script>
+  <script src="/static/js/dashboard.js?v=4.5"></script>
 </body>
 </html>

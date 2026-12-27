@@ -1,13 +1,19 @@
 {
-  "active_plant_id": "tomato-seedling",
+  "active_plant_id": "tomato-flowering",
+  "planting_dates": {
+    "Tomato": "2026-12-01",
+    "Chili / Pepper": "2026-12-02"
+  },
   "plants": [
     {
       "id": "tomato-seedling",
       "name": "Tomato",
       "stage": "Initial / Seedling",
+      "min_day": 0,
+      "max_day": 25,
       "target_ml": 150,
-      "pulses_per_ml": 5.88,
-      "max_pulses": 882,
+      "pulses_per_ml": 21.82,
+      "max_pulses": 3273,
       "is_default": true,
       "icon": "fa-seedling"
     },
@@ -15,9 +21,11 @@
       "id": "tomato-flowering",
       "name": "Tomato",
       "stage": "Flowering / Mid-Season",
+      "min_day": 26,
+      "max_day": 65,
       "target_ml": 280,
-      "pulses_per_ml": 5.88,
-      "max_pulses": 1646,
+      "pulses_per_ml": 21.82,
+      "max_pulses": 6110,
       "is_default": true,
       "icon": "fa-seedling"
     },
@@ -25,9 +33,11 @@
       "id": "tomato-ripening",
       "name": "Tomato",
       "stage": "Ripening / Late",
+      "min_day": 66,
+      "max_day": null,
       "target_ml": 180,
-      "pulses_per_ml": 5.88,
-      "max_pulses": 1058,
+      "pulses_per_ml": 21.82,
+      "max_pulses": 3928,
       "is_default": true,
       "icon": "fa-seedling"
     },
@@ -35,9 +45,11 @@
       "id": "chili-initial",
       "name": "Chili / Pepper",
       "stage": "Initial / Vegetative",
+      "min_day": 0,
+      "max_day": 30,
       "target_ml": 140,
-      "pulses_per_ml": 5.88,
-      "max_pulses": 823,
+      "pulses_per_ml": 21.82,
+      "max_pulses": 3055,
       "is_default": true,
       "icon": "fa-pepper-hot"
     },
@@ -45,9 +57,11 @@
       "id": "chili-flowering",
       "name": "Chili / Pepper",
       "stage": "Flowering & Fruiting",
+      "min_day": 31,
+      "max_day": 75,
       "target_ml": 240,
-      "pulses_per_ml": 5.88,
-      "max_pulses": 1411,
+      "pulses_per_ml": 21.82,
+      "max_pulses": 5237,
       "is_default": true,
       "icon": "fa-pepper-hot"
     },
@@ -55,111 +69,13 @@
       "id": "chili-late",
       "name": "Chili / Pepper",
       "stage": "Late Season",
+      "min_day": 76,
+      "max_day": null,
       "target_ml": 170,
-      "pulses_per_ml": 5.88,
-      "max_pulses": 1000,
+      "pulses_per_ml": 21.82,
+      "max_pulses": 3709,
       "is_default": true,
       "icon": "fa-pepper-hot"
-    },
-    {
-      "id": "potato-initial",
-      "name": "Potato",
-      "stage": "Initial / Sprouting",
-      "target_ml": 130,
-      "pulses_per_ml": 5.88,
-      "max_pulses": 764,
-      "is_default": true,
-      "icon": "fa-wheat-awn"
-    },
-    {
-      "id": "potato-bulking",
-      "name": "Potato",
-      "stage": "Tuber Bulking / Mid",
-      "target_ml": 260,
-      "pulses_per_ml": 5.88,
-      "max_pulses": 1529,
-      "is_default": true,
-      "icon": "fa-wheat-awn"
-    },
-    {
-      "id": "potato-maturation",
-      "name": "Potato",
-      "stage": "Maturation / Late",
-      "target_ml": 150,
-      "pulses_per_ml": 5.88,
-      "max_pulses": 882,
-      "is_default": true,
-      "icon": "fa-wheat-awn"
-    },
-    {
-      "id": "onion-initial",
-      "name": "Onion",
-      "stage": "Initial",
-      "target_ml": 130,
-      "pulses_per_ml": 5.88,
-      "max_pulses": 764,
-      "is_default": true,
-      "icon": "fa-fan"
-    },
-    {
-      "id": "onion-mid",
-      "name": "Onion",
-      "stage": "Mid-Season",
-      "target_ml": 190,
-      "pulses_per_ml": 5.88,
-      "max_pulses": 1117,
-      "is_default": true,
-      "icon": "fa-fan"
-    },
-    {
-      "id": "onion-late",
-      "name": "Onion",
-      "stage": "Late Season",
-      "target_ml": 150,
-      "pulses_per_ml": 5.88,
-      "max_pulses": 882,
-      "is_default": true,
-      "icon": "fa-fan"
-    },
-    {
-      "id": "spinach-initial",
-      "name": "Spinach",
-      "stage": "Initial",
-      "target_ml": 130,
-      "pulses_per_ml": 5.88,
-      "max_pulses": 764,
-      "is_default": true,
-      "icon": "fa-leaf"
-    },
-    {
-      "id": "spinach-mid",
-      "name": "Spinach",
-      "stage": "Mid-Season",
-      "target_ml": 200,
-      "pulses_per_ml": 5.88,
-      "max_pulses": 1176,
-      "is_default": true,
-      "icon": "fa-leaf"
-    },
-    {
-      "id": "spinach-harvest",
-      "name": "Spinach",
-      "stage": "Harvest / Late",
-      "target_ml": 150,
-      "pulses_per_ml": 5.88,
-      "max_pulses": 882,
-      "is_default": true,
-      "icon": "fa-leaf"
-    },
-    {
-      "id": "custom-1df6cc4b",
-      "name": "Banana",
-      "stage": "Harvest / Maturation",
-      "target_ml": 950.0,
-      "pulses_per_ml": 5.88,
-      "max_pulses": 5586,
-      "is_default": false,
-      "icon": "fa-tree"
     }
   ]
 }

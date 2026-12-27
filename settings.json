@@ -1,5 +1,8 @@
 {
-  "channel_id": 3521768,
-  "write_api_key": "2Z7N8Q6R030OFF3H",
-  "read_api_key": "2Z7N8Q6R030OFF3H"
+  "device_token": "irrigation_secret_2026",
+  "sync_interval_seconds": 2,
+  "latitude": 23.8886,
+  "longitude": 90.3818,
+  "ntfy_enabled": true,
+  "ntfy_topic": "smart-irrigation-84c2f9"
 }

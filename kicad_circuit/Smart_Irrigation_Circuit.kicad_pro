@@ -1,0 +1,57 @@
+{
+  "board": {
+    "3dviewports": [],
+    "design_settings": {}
+  },
+  "boards": [],
+  "cvpcb": {
+    "equivalence_files": []
+  },
+  "erc": {
+    "erc_exclusions": [],
+    "meta": {
+      "version": 0
+    }
+  },
+  "libraries": {
+    "pinned_footprint_libs": [],
+    "pinned_symbol_libs": []
+  },
+  "meta": {
+    "filename": "Smart_Irrigation_Circuit.kicad_pro",
+    "version": 3
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "name": "Default"
+      }
+    ]
+  },
+  "pcbnew": {
+    "last_paths": {}
+  },
+  "schematic": {
+    "annotate_start_num": 0,
+    "drawing": {
+      "default_line_thickness": 6.0,
+      "default_text_size": 50.0
+    },
+    "legacy_lib_dir": "",
+    "legacy_lib_list": [],
+    "meta": {
+      "version": 1
+    },
+    "ngspice": {},
+    "page_layout_descr_file": "",
+    "plot_directory": "",
+    "spice_current_sheet_as_root": false
+  },
+  "sheets": [
+    [
+      "ef753570-3762-493b-959c-4993dc2b9583",
+      "Root"
+    ]
+  ],
+  "text_variables": {}
+}
